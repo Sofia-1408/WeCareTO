@@ -16,11 +16,13 @@ data class ResourceEntity(
     val sourceUrl: String,
     val source: String,
     val updatedAtMillis: Long,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
     val reportedDate: String
 ) {
     fun toResource() = Resource(id, name, category, description, address, phone,
-        operatingHours, sourceUrl, source, updatedAtMillis, reportedDate)
+        operatingHours, sourceUrl, source, updatedAtMillis, reportedDate, latitude, longitude)
 }
 
 fun Resource.toEntity() = ResourceEntity(id, name, category, description, address,
-    phone, operatingHours, sourceUrl, source, updatedAtMillis, reportedDate)
+    phone, operatingHours, sourceUrl, source, updatedAtMillis, latitude, longitude, reportedDate)

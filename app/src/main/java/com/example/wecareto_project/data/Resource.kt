@@ -11,5 +11,7 @@ data class Resource(
     val sourceUrl: String,
     val source: String,
     val updatedAtMillis: Long,
-    val reportedDate: String = ""
+    val reportedDate: String = "",
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )

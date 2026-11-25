@@ -1,4 +1,9 @@
 package com.example.wecareto_project.ui.navigation
+
+import com.example.wecareto_project.location.LocationViewModel
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -32,10 +37,15 @@ fun AppNavigation() {
     )
     val resources by resourceViewModel.state
         .collectAsStateWithLifecycle()
+    val locationViewModel: LocationViewModel = viewModel()
+    LaunchedEffect(resources.resources) {
+        locationViewModel.setResources(resources.resources)
+    }
     val intakeForm: IntakeFormViewModel = viewModel()
     val savingAvailable =
         application.container.intakeRepository.isConfigured
     NavHost(
+        modifier = Modifier.safeDrawingPadding(),
         navController = navController,
         startDestination = Screen.SPLASH
     ) {
@@ -177,6 +187,7 @@ fun AppNavigation() {
                 it.id == id
             }
             MapScreen(
+                locationViewModel = locationViewModel,
                 resourceName = resource?.name
                     ?: if (resources.isLoading) {
                         "Loading resource…"

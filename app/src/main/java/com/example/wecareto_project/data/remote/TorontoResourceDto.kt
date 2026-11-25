@@ -1,9 +1,13 @@
 package com.example.wecareto_project.data.remote
 
+import com.example.wecareto_project.data.LocationMath
+
 import com.google.gson.annotations.SerializedName
 import com.example.wecareto_project.data.Resource
 
 data class TorontoResourceDto(
+    @SerializedName("LATITUDE") val latitude: Double? = null,
+    @SerializedName("LONGITUDE") val longitude: Double? = null,
     @SerializedName("PROGRAM_ID") val programId: String? = null,
     @SerializedName("PROGRAM_NAME") val programName: String? = null,
     @SerializedName("ORGANIZATION_NAME") val organization: String? = null,
@@ -26,7 +30,9 @@ data class TorontoResourceDto(
                 ". This is a reported shelter program, not a live vacancy or a confirmed placement. Contact the provider or 211 before travelling.",
             address = if (address.isNullOrBlank()) "Address not published" else location.joinToString(", "),
             sourceUrl = SOURCE_URL, source = SOURCE, updatedAtMillis = now,
-            reportedDate = reportedDate.orEmpty()
+            reportedDate = reportedDate.orEmpty(),
+            latitude = if (LocationMath.valid(latitude, longitude)) latitude else null,
+            longitude = if (LocationMath.valid(latitude, longitude)) longitude else null
         )
     }
     companion object {

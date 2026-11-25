@@ -1,5 +1,9 @@
 package com.example.wecareto_project.ui.screens
 
+import com.example.wecareto_project.location.LocationViewModel
+import com.example.wecareto_project.location.LocationPermissionControl
+import androidx.lifecycle.viewmodel.compose.viewModel
+
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
@@ -24,7 +28,9 @@ import androidx.compose.ui.unit.dp
 fun MapScreen(
     resourceName: String,
     onBackClick: () -> Unit,
-    onGetDirectionsClick: () -> Unit
+    onGetDirectionsClick: () -> Unit,
+    locationViewModel: LocationViewModel =
+        viewModel()
 ) {
     Column(
         modifier = Modifier
@@ -45,6 +51,8 @@ fun MapScreen(
             text = "Selected resource: $resourceName",
             style = MaterialTheme.typography.titleMedium
         )
+
+        LocationPermissionControl(locationViewModel)
 
         // Map placeholder
         Column(

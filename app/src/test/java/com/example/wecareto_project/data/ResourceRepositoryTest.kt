@@ -14,6 +14,23 @@ class ResourceRepositoryTest {
     private val resource = Resource("toronto-1", "Shelter", "Shelter", "Description",
         sourceUrl = TorontoResourceDto.SOURCE_URL, source = TorontoResourceDto.SOURCE, updatedAtMillis = 42)
 
+    @Test fun coordinatesAreResolvedOnceAndReusedUntilAddressChanges() = runTest {
+        val store = FakeResourceStore()
+        var lookups = 0
+        var current = resource.copy(address = "100 Test Street, Toronto")
+        val repository = ResourceRepository(store, ResourceRemoteDataSource { listOf(current) }) {
+            lookups++
+            it.copy(latitude = 43.65, longitude = -79.38)
+        }
+        repository.refresh()
+        repository.refresh()
+        assertEquals(1, lookups)
+        assertEquals(43.65, store.rows.value.first().latitude!!, 0.0001)
+        current = current.copy(address = "200 Test Street, Toronto")
+        repository.refresh()
+        assertEquals(2, lookups)
+    }
+
     @Test fun refreshReplacesOnlyTorontoData() = runTest {
         val store = FakeResourceStore()
         store.upsert(ReferralResources.all() + resource.copy(id = "old"))

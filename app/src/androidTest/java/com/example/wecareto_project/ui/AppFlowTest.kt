@@ -11,6 +11,27 @@ class AppFlowTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
+    fun editInformationReturnsToFormAndKeepsAnswers() {
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithText("Get Help")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("Get Help").performClick()
+        compose.onNodeWithText("Food / Essentials").performScrollTo().performClick()
+        compose.onNodeWithText("Continue").performClick()
+        compose.onNodeWithText("Name (Optional)")
+            .performScrollTo().performTextInput("Alex")
+        compose.onNodeWithText("Review Information").performScrollTo().performClick()
+        compose.onNodeWithText("← Edit Information").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Name (Optional)").performScrollTo()
+            .assertTextContains("Alex")
+        compose.onNodeWithText("Name (Optional)").performTextReplacement("Taylor")
+        compose.onNodeWithText("Review Information").performScrollTo().performClick()
+        compose.onNodeWithText("Taylor").assertExists()
+        compose.onNodeWithText("Alex").assertDoesNotExist()
+    }
+
+    @Test
     fun anonymousBrowsingReachesDetailsAndMapAndSurvivesActivityRecreation() {
 
         compose.waitUntil(20_000) {
