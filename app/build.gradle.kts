@@ -16,10 +16,16 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
-// Add MAPS_API_KEY=your_key to local.properties (this file is ignored by Git).
+// A local key can override the shared Maps configuration.
 val localSettings = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
+
+val mapsSettings = Properties().apply {
+    rootProject.file("maps.properties").inputStream().use { load(it) }
+}
+val mapsApiKey = localSettings.getProperty("MAPS_API_KEY")?.takeIf { it.isNotBlank() }
+    ?: mapsSettings.getProperty("MAPS_API_KEY", "")
 
 android {
     namespace = "com.example.wecareto_project"
@@ -33,7 +39,7 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
-        manifestPlaceholders["MAPS_API_KEY"] = localSettings.getProperty("MAPS_API_KEY", "")
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
