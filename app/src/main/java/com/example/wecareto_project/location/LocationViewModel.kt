@@ -5,6 +5,7 @@ import android.app.Application
 import android.content.pm.PackageManager
 import android.location.LocationManager
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.wecareto_project.data.*
@@ -92,8 +93,7 @@ class LocationViewModel(application: Application) : AndroidViewModel(application
             val token = CancellationTokenSource()
             try {
                 val manager = context.getSystemService(LocationManager::class.java)
-                if (!manager.isProviderEnabled(LocationManager.GPS_PROVIDER) &&
-                    !manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                if (!LocationManagerCompat.isLocationEnabled(manager)) {
                     mutableState.value = state.value.copy(latitude = null, longitude = null,
                         error = "Device location is off. Turn it on in Settings and try again.")
                 } else {

@@ -29,3 +29,4 @@ local.properties
 
 # Output from local Firebase tests
 /firebase-tests/*-debug.log
+.kotlin/

@@ -71,4 +71,32 @@ class WeCareDatabaseTest {
         }
     }
 
+    @Test fun upgradeFromVersionOneKeepsSavedResources() = runTest {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val name = "migration-test-${java.util.UUID.randomUUID()}.db"
+        val file = context.getDatabasePath(name)
+        file.parentFile?.mkdirs()
+        val oldDatabase = android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(file, null)
+        oldDatabase.execSQL("CREATE TABLE resources (id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, description TEXT NOT NULL, address TEXT NOT NULL, phone TEXT NOT NULL, operatingHours TEXT NOT NULL, sourceUrl TEXT NOT NULL, source TEXT NOT NULL, updatedAtMillis INTEGER NOT NULL, reportedDate TEXT NOT NULL)")
+        oldDatabase.execSQL("INSERT INTO resources VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            arrayOf<Any>("saved", "Saved shelter", "Shelter", "Saved description", "Toronto", "", "Unknown", "", "Test", 42, ""))
+        oldDatabase.version = 1
+        oldDatabase.close()
+        val upgraded = Room.databaseBuilder(context, WeCareDatabase::class.java, name)
+            .addMigrations(LOCATION_MIGRATION).build()
+        try {
+            val saved = upgraded.resourceDao().findById("saved")!!
+            assertEquals("Saved shelter", saved.name)
+            assertEquals(42L, saved.updatedAtMillis)
+            assertNull(saved.latitude)
+            assertNull(saved.longitude)
+            val located = saved.copy(latitude = 43.65, longitude = -79.38)
+            upgraded.resourceDao().upsert(listOf(located))
+            assertEquals(located, upgraded.resourceDao().findById("saved"))
+        } finally {
+            upgraded.close()
+            context.deleteDatabase(name)
+        }
+    }
+
 }
