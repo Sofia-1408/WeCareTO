@@ -1,12 +1,10 @@
 package com.example.wecareto_project.ui.navigation
-
-import com.example.wecareto_project.location.LocationViewModel
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -17,15 +15,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.wecareto_project.WeCareApplication
 import com.example.wecareto_project.data.RecommendationEngine
+import com.example.wecareto_project.location.LocationViewModel
 import com.example.wecareto_project.ui.screens.*
-import com.example.wecareto_project.viewmodel.BackendViewModelFactory
 import com.example.wecareto_project.ui.viewmodel.IntakeFormViewModel
+import com.example.wecareto_project.viewmodel.BackendViewModelFactory
 import com.example.wecareto_project.viewmodel.IntakeSubmissionViewModel
 import com.example.wecareto_project.viewmodel.ResourceViewModel
 
 @Composable
 fun AppNavigation() {
-
     val navController = rememberNavController()
     val application =
         LocalContext.current.applicationContext as WeCareApplication
@@ -37,7 +35,9 @@ fun AppNavigation() {
     )
     val resources by resourceViewModel.state
         .collectAsStateWithLifecycle()
+    //shared location ViewModel used by the Map screen
     val locationViewModel: LocationViewModel = viewModel()
+    //keep the location ViewModel synchronized with repository data
     LaunchedEffect(resources.resources) {
         locationViewModel.setResources(resources.resources)
     }
@@ -49,7 +49,6 @@ fun AppNavigation() {
         navController = navController,
         startDestination = Screen.SPLASH
     ) {
-
         //Splash
         composable(Screen.SPLASH) {
             SplashScreen(
@@ -62,7 +61,6 @@ fun AppNavigation() {
                 }
             )
         }
-
         //Home
         composable(Screen.HOME) {
             HomeScreen(
@@ -73,7 +71,6 @@ fun AppNavigation() {
                 }
             )
         }
-
         //Assistance selection
         composable(Screen.ASSISTANCE_TYPE) {
             AssistanceTypeScreen(
@@ -83,7 +80,6 @@ fun AppNavigation() {
                 }
             )
         }
-
         //Intake
         composable(Screen.INTAKE) {
             IntakeScreen(
@@ -173,7 +169,8 @@ fun AppNavigation() {
             )
         }
 
-        //Map placeholder (Will be implemented in the future)
+        //map receives the selected resource ID,
+        //repository resources and shared GPS state.
         composable(
             route = "map/{resourceId}",
             arguments = listOf(
@@ -183,22 +180,13 @@ fun AppNavigation() {
             )
         ) { entry ->
             val id = entry.arguments?.getString("resourceId")
-            val resource = resources.resources.firstOrNull {
-                it.id == id
-            }
             MapScreen(
+                initialResourceId = id,
+                resources = resources.resources,
+                isLoading = resources.isLoading,
                 locationViewModel = locationViewModel,
-                resourceName = resource?.name
-                    ?: if (resources.isLoading) {
-                        "Loading resource…"
-                    } else {
-                        "Resource unavailable"
-                    },
                 onBackClick = {
                     navController.popBackStack()
-                },
-                onGetDirectionsClick = {
-                    //For the future
                 }
             )
         }
