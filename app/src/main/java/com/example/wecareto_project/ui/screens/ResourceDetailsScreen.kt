@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.example.wecareto_project.data.LocationMath
 import com.example.wecareto_project.data.Resource
 import java.text.DateFormat
 import java.util.Date
@@ -31,7 +32,8 @@ fun ResourceDetailsScreen(
     onViewMapClick: () -> Unit
 ) {
     val context = LocalContext.current
-    fun open(intent: Intent) { //dont crash if you can't find a dialer or a browser
+    //handle external application actions without crashing
+    fun open(intent: Intent) {
         try {
             context.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
@@ -94,7 +96,7 @@ fun ResourceDetailsScreen(
                     }"
                 )
             }
-            //Phone dialer offered only if a phone exists
+            //phone dialer offered only when a phone number exists
             if (resource.phone.isNotBlank()) {
                 Button(
                     onClick = {
@@ -114,7 +116,7 @@ fun ResourceDetailsScreen(
                     Text("Call ${resource.phone}")
                 }
             }
-            //Source webpage
+            //open the original resource information source
             val sourceUri = Uri.parse(resource.sourceUrl)
             if (
                 sourceUri.scheme == "https" ||
@@ -139,6 +141,12 @@ fun ResourceDetailsScreen(
                         "hours, eligibility and availability before travelling.",
                 style = MaterialTheme.typography.bodySmall
             )
+            //a resource may be a referral service or
+            //may not have available geographic coordinates
+            val hasCoordinates = LocationMath.valid(
+                resource.latitude,
+                resource.longitude
+            )
             OutlinedButton(
                 onClick = onViewMapClick,
                 modifier = Modifier.fillMaxWidth()
@@ -146,8 +154,13 @@ fun ResourceDetailsScreen(
                 Text("View Map")
             }
             Text(
-                text = "Map preview only. GPS and directions " +
-                        "are planned for a later version.",
+                text = if (hasCoordinates) {
+                    "View this resource on the map, find nearby " +
+                            "services and get directions."
+                } else {
+                    "This resource has no available map coordinates. " +
+                            "You can still browse other mapped resources."
+                },
                 style = MaterialTheme.typography.bodySmall
             )
         }
